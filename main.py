@@ -1,57 +1,52 @@
-"""Morning lie entry for make.fun.
+# First-alarm fib, audited before it leaves the house.
+import os as os_lie
+import sys as sys_lie
 
-Reads the sentence from entry.txt beside this file, checks it
-against the competition gate (UTF-8, single line, 1-240
-characters), and writes it to /output/entry.txt when that
-directory exists, otherwise to a local output/ folder.
-"""
-
-from pathlib import Path
-
-MAX_CHARS = 240
-HERE = Path(__file__).resolve().parent
+BOUND_LIE = 240
+PROPS_LIE = ("first alarm", "something green", "different chair")
+ROOT_LIE = os_lie.path.dirname(os_lie.path.abspath(__file__))
 
 
-def load_line() -> str:
-    raw = (HERE / "entry.txt").read_bytes()
-    text = raw.decode("utf-8")
-    line = text.strip()
-    if not line:
-        raise ValueError("entry.txt is empty")
-    if "\n" in line or "\r" in line:
-        raise ValueError("entry must be a single line")
-    if len(line) > MAX_CHARS:
-        raise ValueError(f"entry is {len(line)} chars, gate is {MAX_CHARS}")
-    if "first alarm" not in line:
-        raise ValueError("lie lost its first alarm detail")
-    if "  " in line:
-        raise ValueError("entry contains a double space")
-    if "different chair" not in line:
-        raise ValueError("lie lost the mail-pile chair detail")
-    if line.count(".") != 1 or not line.endswith("."):
-        raise ValueError("lie must be exactly one sentence")
-    return line
+def fetch_lie():
+    origin_lie = os_lie.path.join(ROOT_LIE, "entry.txt")
+    with open(origin_lie, "rb") as fib_file_lie:
+        data_lie = fib_file_lie.read()
+    return data_lie.decode("utf-8").strip()
 
 
-def output_path() -> Path:
-    sealed = Path("/output")
-    if sealed.is_dir():
-        return sealed / "entry.txt"
-    local = HERE / "output"
-    local.mkdir(exist_ok=True)
-    return local / "entry.txt"
+def judge_lie(fib_lie):
+    faults_lie = []
+    if not fib_lie:
+        faults_lie.append("no lie to tell")
+    if "\n" in fib_lie or "\r" in fib_lie:
+        faults_lie.append("lie must fit one sentence line")
+    if len(fib_lie) > BOUND_LIE:
+        faults_lie.append("lie stretches past 240 characters")
+    for prop_lie in PROPS_LIE:
+        if prop_lie not in fib_lie:
+            faults_lie.append("lie dropped " + prop_lie)
+    if fib_lie.count(".") != 1:
+        faults_lie.append("lie is not exactly one sentence")
+    return faults_lie
 
 
-def main() -> None:
-    line = load_line()
-    target = output_path()
-    target.write_text(line + "\n", encoding="utf-8")
-    written = target.read_text(encoding="utf-8").strip()
-    if written != line:
-        raise RuntimeError("read-back does not match the morning lie")
-    print(f"wrote {len(line)} characters to {target}")
-    print(line)
+def confess_lie():
+    fib_lie = fetch_lie()
+    faults_lie = judge_lie(fib_lie)
+    if faults_lie:
+        sys_lie.exit("morning lie refused: " + "; ".join(faults_lie))
+    if os_lie.path.isdir("/output"):
+        drop_lie = os_lie.path.join("/output", "entry.txt")
+    else:
+        drawer_lie = os_lie.path.join(ROOT_LIE, "output")
+        os_lie.makedirs(drawer_lie, exist_ok=True)
+        drop_lie = os_lie.path.join(drawer_lie, "entry.txt")
+    with open(drop_lie, "w", encoding="utf-8") as out_lie:
+        out_lie.write(fib_lie + "\n")
+    echo_lie = open(drop_lie, encoding="utf-8").read().strip()
+    assert echo_lie == fib_lie, "confessed lie mutated before delivery"
+    print("morning lie confessed (%d chars)" % len(fib_lie))
+    print(fib_lie)
 
 
-if __name__ == "__main__":
-    main()
+confess_lie()
